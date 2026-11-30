@@ -14,12 +14,19 @@ import {
     SUPPRESSION_REASONS,
     type SuppressionReason,
 } from "@/constants/emailStatus"
+import { useAuth } from "@/contexts/AuthContext"
+import { canAdministerEmail, canManageEmail } from "@/constants/emailRoles"
 import type { EmailSuppressionRow } from "@/types/email"
 
 const API = "/api/admin/operations/email/suppression"
 
 export default function SuppressionClient() {
     const router = useRouter()
+    // Adding needs MANAGE; taking an address off the list needs ADMIN,
+    // as the suppression route checks (src/constants/emailRoles.ts).
+    const { role } = useAuth()
+    const canAdd = canManageEmail(role)
+    const canRemove = canAdministerEmail(role)
 
     const [loading, setLoading] = useState(true)
     const [forbidden, setForbidden] = useState("")
@@ -112,14 +119,16 @@ export default function SuppressionClient() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setAddOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-                >
-                    <Plus size={15} />
-                    Add addresses
-                </button>
+                {canAdd && (
+                    <button
+                        type="button"
+                        onClick={() => setAddOpen(true)}
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                    >
+                        <Plus size={15} />
+                        Add addresses
+                    </button>
+                )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
@@ -212,24 +221,26 @@ export default function SuppressionClient() {
                                         {new Date(row.createdAt).toLocaleDateString()}
                                     </span>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => remove(row)}
-                                        disabled={selfUnsubscribed}
-                                        title={
-                                            selfUnsubscribed
-                                                ? "This person unsubscribed themselves. Their choice stands."
-                                                : "Remove from the list"
-                                        }
-                                        className={clsx(
-                                            "rounded p-1 transition",
-                                            selfUnsubscribed
-                                                ? "cursor-not-allowed text-slate-300 dark:text-neutral-700"
-                                                : "text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                                        )}
-                                    >
-                                        <Trash2 size={13} />
-                                    </button>
+                                    {canRemove && (
+                                        <button
+                                            type="button"
+                                            onClick={() => remove(row)}
+                                            disabled={selfUnsubscribed}
+                                            title={
+                                                selfUnsubscribed
+                                                    ? "This person unsubscribed themselves. Their choice stands."
+                                                    : "Remove from the list"
+                                            }
+                                            className={clsx(
+                                                "rounded p-1 transition",
+                                                selfUnsubscribed
+                                                    ? "cursor-not-allowed text-slate-300 dark:text-neutral-700"
+                                                    : "text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                            )}
+                                        >
+                                            <Trash2 size={13} />
+                                        </button>
+                                    )}
                                 </li>
                             )
                         })}

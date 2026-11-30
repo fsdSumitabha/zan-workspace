@@ -17,12 +17,18 @@ import {
 
 import { handleAuthError } from "@/lib/auth/handleAuthError"
 import AccessDenied from "@/components/admin/operations/AccessDenied"
+import { useAuth } from "@/contexts/AuthContext"
+import { canAuthorEmail, canManageEmail } from "@/constants/emailRoles"
 import type { ContactImportResult, EmailContactRow } from "@/types/email"
 
 const API = "/api/admin/operations/email/contacts"
 
 export default function ContactsClient() {
     const router = useRouter()
+    // Buttons only for what the role may do (src/constants/emailRoles.ts).
+    const { role } = useAuth()
+    const canAuthor = canAuthorEmail(role)
+    const canManage = canManageEmail(role)
 
     const [loading, setLoading] = useState(true)
     const [forbidden, setForbidden] = useState("")
@@ -107,14 +113,16 @@ export default function ContactsClient() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setImportOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-                >
-                    <Upload size={15} />
-                    Import a file
-                </button>
+                {canAuthor && (
+                    <button
+                        type="button"
+                        onClick={() => setImportOpen(true)}
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                    >
+                        <Upload size={15} />
+                        Import a file
+                    </button>
+                )}
             </div>
 
             {total > 0 && consented < total && (
@@ -233,14 +241,16 @@ export default function ContactsClient() {
                                         )}
                                     </td>
                                     <td className="px-2 py-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => remove(row)}
-                                            title="Remove"
-                                            className="rounded p-1 text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                                        >
-                                            <Trash2 size={13} />
-                                        </button>
+                                        {canManage && (
+                                            <button
+                                                type="button"
+                                                onClick={() => remove(row)}
+                                                title="Remove"
+                                                className="rounded p-1 text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                            >
+                                                <Trash2 size={13} />
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
                             ))}

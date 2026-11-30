@@ -12,12 +12,18 @@ import RuleBuilder, {
     type RuleState,
 } from "@/components/admin/email/audience/RuleBuilder"
 import ExclusionBreakdown from "@/components/admin/email/audience/ExclusionBreakdown"
+import { useAuth } from "@/contexts/AuthContext"
+import { canAuthorEmail, canManageEmail } from "@/constants/emailRoles"
 import type { AudiencePreviewView, EmailAudienceRow } from "@/types/email"
 
 const API = "/api/admin/operations/email/audiences"
 
 export default function AudiencesClient() {
     const router = useRouter()
+    // Buttons only for what the role may do (src/constants/emailRoles.ts).
+    const { role } = useAuth()
+    const canAuthor = canAuthorEmail(role)
+    const canManage = canManageEmail(role)
 
     const [loading, setLoading] = useState(true)
     const [forbidden, setForbidden] = useState("")
@@ -282,22 +288,24 @@ export default function AudiencesClient() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => {
-                        setEditing({
-                            id: null,
-                            name: "",
-                            description: "",
-                            rules: { leads: { all: false, status: [] } },
-                        })
-                        setPreview(null)
-                    }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-                >
-                    <Plus size={15} />
-                    New audience
-                </button>
+                {canAuthor && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditing({
+                                id: null,
+                                name: "",
+                                description: "",
+                                rules: { leads: { all: false, status: [] } },
+                            })
+                            setPreview(null)
+                        }}
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                    >
+                        <Plus size={15} />
+                        New audience
+                    </button>
+                )}
             </div>
 
             {loading ? (
@@ -353,27 +361,31 @@ export default function AudiencesClient() {
                             </div>
 
                             <div className="flex items-center gap-1">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setEditing({
-                                            id: row._id,
-                                            name: row.name,
-                                            description: row.description,
-                                            rules: row.rules as RuleState,
-                                        })
-                                    }
-                                    className="rounded-md px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => remove(row)}
-                                    className="rounded-md px-2 py-1 text-xs text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                                >
-                                    <Trash2 size={13} />
-                                </button>
+                                {canAuthor && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setEditing({
+                                                id: row._id,
+                                                name: row.name,
+                                                description: row.description,
+                                                rules: row.rules as RuleState,
+                                            })
+                                        }
+                                        className="rounded-md px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                    >
+                                        Edit
+                                    </button>
+                                )}
+                                {canManage && (
+                                    <button
+                                        type="button"
+                                        onClick={() => remove(row)}
+                                        className="rounded-md px-2 py-1 text-xs text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                    >
+                                        <Trash2 size={13} />
+                                    </button>
+                                )}
                             </div>
                         </li>
                     ))}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { Types } from "mongoose"
 import dbConnect from "@/lib/db/dbConnect"
 import { requireRole } from "@/lib/auth/requireRole"
-import { EMAIL_MANAGE_ROLES } from "@/constants/emailRoles"
+import { EMAIL_SEND_ROLES } from "@/constants/emailRoles"
 import EmailCampaign, { type IEmailCampaign } from "@/models/EmailCampaign"
 import EmailAudience, { type IEmailAudience } from "@/models/EmailAudience"
 import EmailSenderIdentity from "@/models/EmailSenderIdentity"
@@ -58,7 +58,7 @@ export async function POST(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const user = await requireRole(req, EMAIL_MANAGE_ROLES)
+        const user = await requireRole(req, EMAIL_SEND_ROLES)
         await dbConnect()
 
         const { id } = await params

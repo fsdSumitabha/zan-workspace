@@ -18,7 +18,7 @@ The other four documents hold the research and the full design. Where they diffe
 | 6 | Queue service | **None. Direct HTTP call.** | Upstash QStash |
 | 7 | Marketing consent | **Handled. Contacts are compiled with consent.** | Open question |
 | 8 | Milestones | All seven | - |
-| 9 | Roles | As proposed in the implementation plan, section 3 | - |
+| 9 | Roles | As proposed in the implementation plan, section 3. **Changed 2026-11-30: a BDE (60) may schedule and send campaigns** (the `SEND` list in `src/constants/emailRoles.ts`), but still cannot delete or add to the do-not-email list (`MANAGE`). | BDE writes drafts only |
 | 10 | Test runner | `node --test` with `tsx` | - |
 
 The user is aware of Vercel's Hobby terms and has chosen Hobby deliberately for this build.

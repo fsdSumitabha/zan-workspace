@@ -10,6 +10,8 @@ import { Mails, Plus, Search } from "lucide-react"
 import { handleAuthError } from "@/lib/auth/handleAuthError"
 import AccessDenied from "@/components/admin/operations/AccessDenied"
 import CampaignRow from "@/components/admin/email/campaign/CampaignRow"
+import { useAuth } from "@/contexts/AuthContext"
+import { canAuthorEmail, canSendEmail } from "@/constants/emailRoles"
 import {
     CAMPAIGN_STATUS,
     CAMPAIGN_STATUS_META,
@@ -56,6 +58,10 @@ const TABS: Array<{
 
 export default function CampaignsClient() {
     const router = useRouter()
+    // Buttons only for what the role may do (src/constants/emailRoles.ts).
+    const { role } = useAuth()
+    const canAuthor = canAuthorEmail(role)
+    const canSend = canSendEmail(role)
 
     const [loading, setLoading] = useState(true)
     const [forbidden, setForbidden] = useState("")
@@ -225,13 +231,15 @@ export default function CampaignsClient() {
                     </p>
                 </div>
 
-                <Link
-                    href="/admin/operations/email/campaigns/new"
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-                >
-                    <Plus size={15} />
-                    New campaign
-                </Link>
+                {canAuthor && (
+                    <Link
+                        href="/admin/operations/email/campaigns/new"
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                    >
+                        <Plus size={15} />
+                        New campaign
+                    </Link>
+                )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
@@ -313,6 +321,7 @@ export default function CampaignsClient() {
                             precisionMinutes={precision}
                             busy={busyId === campaign._id}
                             onAction={act}
+                            canAct={canSend}
                         />
                     ))}
                 </ul>

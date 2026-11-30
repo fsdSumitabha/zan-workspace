@@ -17,6 +17,8 @@ import {
 
 import { handleAuthError } from "@/lib/auth/handleAuthError"
 import AccessDenied from "@/components/admin/operations/AccessDenied"
+import { useAuth } from "@/contexts/AuthContext"
+import { canSendEmail } from "@/constants/emailRoles"
 import {
     CAMPAIGN_STATUS,
     CAMPAIGN_STATUS_META,
@@ -70,6 +72,9 @@ export default function CampaignDetailClient({
     campaignId: string
 }) {
     const router = useRouter()
+    // The lifecycle buttons, for roles the action route accepts only.
+    const { role } = useAuth()
+    const canSend = canSendEmail(role)
 
     const [loading, setLoading] = useState(true)
     const [forbidden, setForbidden] = useState("")
@@ -202,7 +207,9 @@ export default function CampaignDetailClient({
     const overdueBy = minutesSince(campaign.scheduledAt)
     const meta = CAMPAIGN_STATUS_META[campaign.status as CampaignStatus]
 
-    const actions = campaign.allowedActions
+    // allowedActions says what the campaign's status allows. The role
+    // decides whether this person may do any of it.
+    const actions = (canSend ? campaign.allowedActions : [])
         .map((status) => ACTIONS[status as CampaignStatus])
         .filter(Boolean) as Array<{ label: string; action: string; danger?: boolean }>
 

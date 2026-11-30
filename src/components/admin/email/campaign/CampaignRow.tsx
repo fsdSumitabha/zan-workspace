@@ -42,11 +42,14 @@ export default function CampaignRow({
     precisionMinutes,
     onAction,
     busy,
+    canAct = true,
 }: {
     campaign: EmailCampaignRow
     precisionMinutes: number | null
     onAction: (action: string, campaign: EmailCampaignRow) => void
     busy: boolean
+    /** Whether this person may schedule, send, pause or cancel (canSendEmail). */
+    canAct?: boolean
 }) {
     const [menuOpen, setMenuOpen] = useState(false)
     const menuRef = useRef<HTMLDivElement>(null)
@@ -72,7 +75,8 @@ export default function CampaignRow({
             campaign.status === CAMPAIGN_STATUS.PAUSED ||
             campaign.status === CAMPAIGN_STATUS.HALTED)
 
-    const actions = campaign.allowedActions
+    // allowedActions says what the status allows; canAct, what the role allows.
+    const actions = (canAct ? campaign.allowedActions : [])
         .map((status) => ACTION_LABELS[status as CampaignStatus])
         .filter(Boolean) as Array<{ label: string; action: string; danger?: boolean }>
 
