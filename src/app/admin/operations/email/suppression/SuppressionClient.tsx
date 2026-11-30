@@ -141,7 +141,7 @@ export default function SuppressionClient() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search an address"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                     />
                 </div>
 
@@ -387,7 +387,7 @@ function AddDialog({
                             value={text}
                             onChange={(e) => setText(e.target.value)}
                             placeholder={"one@example.com\ntwo@example.com"}
-                            className="w-full rounded-lg border border-slate-300 p-2 font-mono text-xs outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                            className="w-full rounded-lg border border-slate-300 p-2 font-mono text-xs outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                         />
                         <span className="mt-1 block text-[11px] text-slate-500 dark:text-neutral-500">
                             One per line, or separated by commas.
@@ -402,7 +402,7 @@ function AddDialog({
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             placeholder="Asked us by phone not to be emailed"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                         />
                     </label>
 

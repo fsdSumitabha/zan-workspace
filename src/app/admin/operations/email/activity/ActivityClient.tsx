@@ -183,7 +183,7 @@ export default function ActivityClient() {
                 <select
                     value={hours}
                     onChange={(e) => setHours(Number(e.target.value))}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                 >
                     {WINDOWS.map((w) => (
                         <option key={w.hours} value={w.hours}>
@@ -220,7 +220,7 @@ export default function ActivityClient() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search an address"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                     />
                 </div>
             </div>

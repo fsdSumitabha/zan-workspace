@@ -173,7 +173,7 @@ export default function CampaignRow({
                     </button>
 
                     {menuOpen && (
-                        <div className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+                        <div className="absolute right-0 top-full z-50 mt-1 w-44 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
                             {actions.map((item) => (
                                 <button
                                     key={item.action}

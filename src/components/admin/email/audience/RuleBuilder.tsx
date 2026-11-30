@@ -286,7 +286,7 @@ export default function RuleBuilder({
                         })
                     }
                     placeholder={"one@example.com\ntwo@example.com"}
-                    className="w-full rounded-lg border border-slate-300 bg-white p-2 font-mono text-xs outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 bg-white p-2 font-mono text-xs outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                 />
                 <p className="text-[11px] text-slate-500 dark:text-neutral-500">
                     One per line, or separated by commas. For a longer list,
@@ -320,7 +320,7 @@ export default function RuleBuilder({
                         })
                     }
                     placeholder="skip@example.com"
-                    className="w-full rounded-lg border border-slate-300 bg-white p-2 font-mono text-xs outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 bg-white p-2 font-mono text-xs outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                 />
                 <p className="text-[11px] text-slate-500 dark:text-neutral-500">
                     People who have unsubscribed are already excluded

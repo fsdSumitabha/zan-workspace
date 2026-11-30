@@ -289,7 +289,7 @@ export default function CampaignsClient() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                     />
                 </div>
             </div>
@@ -313,7 +313,9 @@ export default function CampaignsClient() {
                     </p>
                 </div>
             ) : (
-                <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                // Not overflow-hidden: a row's actions menu opens below the
+                // row, and on the last rows it reaches past the list's edge.
+                <ul className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
                     {rows.map((campaign) => (
                         <CampaignRow
                             key={campaign._id}

@@ -209,7 +209,7 @@ export default function ReportsClient() {
                 <select
                     value={days}
                     onChange={(e) => setDays(Number(e.target.value))}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                 >
                     {WINDOWS.map((w) => (
                         <option key={w.days} value={w.days}>

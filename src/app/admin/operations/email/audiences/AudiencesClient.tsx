@@ -248,7 +248,7 @@ export default function AudiencesClient() {
                                         setEditing({ ...editing, name: e.target.value })
                                     }
                                     placeholder="Warm leads, November"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                                 />
                             </label>
                         </div>

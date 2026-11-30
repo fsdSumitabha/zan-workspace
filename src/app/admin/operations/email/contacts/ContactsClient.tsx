@@ -147,7 +147,7 @@ export default function ContactsClient() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search by email, name or company"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                     />
                 </div>
 
@@ -420,7 +420,7 @@ function ImportDialog({
                                 value={tags}
                                 onChange={(e) => setTags(e.target.value)}
                                 placeholder="trade-show, november"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                             />
                         </label>
 
@@ -454,7 +454,7 @@ function ImportDialog({
                                         value={note}
                                         onChange={(e) => setNote(e.target.value)}
                                         placeholder="Sign-up form at the November trade show"
-                                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 dark:border-neutral-700 dark:bg-neutral-950 text-slate-900 dark:text-white"
                                     />
                                     <span className="mt-1 block text-[11px] text-slate-500 dark:text-neutral-500">
                                         Stored on every contact in this file, so
