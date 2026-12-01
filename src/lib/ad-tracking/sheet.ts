@@ -5,6 +5,7 @@ import {
     type ImportColumnKey,
 } from "@/config/leadImportSheet"
 import { AD_PLATFORM, type AdPlatform } from "@/constants/adTracking"
+import { ADDRESS_PROBLEM, checkAddress, normalizeAddress } from "@/lib/email/audience/address"
 import { columnLetter, normalizeHeader } from "@/lib/lead-sources/sheet/headers"
 import { wallTimeToUtc } from "@/lib/time/zone"
 
@@ -92,6 +93,7 @@ export function matchImportHeaders(cells: string[], dataColumns?: Set<number>): 
     // A name can also come from first_name and last_name.
     if (!has("name") && !has("firstName")) missingRequired.push("full_name")
     if (!has("phone")) missingRequired.push("phone_number")
+    if (!has("email")) missingRequired.push("email")
 
     return {
         columns,
@@ -107,9 +109,9 @@ export function matchImportHeaders(cells: string[], dataColumns?: Set<number>): 
 const HEADER_SEARCH_ROWS = 10
 
 /**
- * The header row: the first of the top 10 non-empty rows that has a name
- * and a phone column. When none does, the row that matched the most known
- * columns, so the error can say what is missing.
+ * The header row: the first of the top 10 non-empty rows that has a name,
+ * a phone and an email column. When none does, the row that matched the
+ * most known columns, so the error can say what is missing.
  */
 export function findImportHeaderRow(rows: string[][]): {
     index: number
@@ -234,10 +236,26 @@ export function readDateTime(text: string, zone: string): Date | null {
 
 const EMAIL_ANYWHERE = /[^\s@,;:<>()[\]"']+@[^\s@,;:<>()[\]"']+\.[^\s@,;:<>()[\]"']+/g
 
-/** The first email address in a cell, lower case, or null. */
+/**
+ * The first valid email address in a cell, lower case, or null.
+ *
+ * The cell may hold more than the address, such as "Asha <asha@acme.in>".
+ * Each address found is checked with the rule email campaigns use
+ * (src/lib/email/audience/address.ts). So an address the import saves is
+ * one a campaign can send to. "asha@acme.c" passes a loose check and fails
+ * this one.
+ *
+ * Only the shape is checked. A role address (info@) or a test domain
+ * (example.com) is still a real lead's address, so it is kept. Campaigns
+ * leave those out on their own.
+ */
 export function readEmail(text: string): { email: string | null; several: boolean } {
     const found = (text.match(EMAIL_ANYWHERE) ?? []).map((e) => e.replace(/\.+$/, ""))
-    return { email: found[0]?.toLowerCase() ?? null, several: found.length > 1 }
+    const valid = found.filter((e) => {
+        const problem = checkAddress(normalizeAddress(e), { allowRoleAddresses: true })
+        return problem !== ADDRESS_PROBLEM.MISSING && problem !== ADDRESS_PROBLEM.INVALID
+    })
+    return { email: valid[0]?.toLowerCase() ?? null, several: found.length > 1 }
 }
 
 /**

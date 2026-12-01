@@ -45,7 +45,7 @@ import { findImportHeaderRow, type ImportHeaderMatch } from "./sheet"
  * The bulk lead import, from the file to the saved report.
  *
  *   1. Read the file. Find the header row. Refuse the file if it has no
- *      name or no phone column.
+ *      name, no phone or no email column.
  *   2. Check every row (checkRows.ts) and mark the leads already in the CRM
  *      (duplicates.ts).
  *   3. Fold the ad ids of all rows into one entry each (resolveSources.ts).
@@ -593,7 +593,8 @@ function pickSheet(sheets: SheetGrid[]): { sheet: SheetGrid; headerIndex: number
 
     const missing = closest.match.missingRequired
     throw new LeadSourceError(
-        `The header row needs a name column (full_name) and a phone column (phone_number or work_phone_number). ` +
+        `The header row needs a name column (full_name), a phone column (phone_number or work_phone_number) ` +
+            `and an email column (email or work_email). ` +
             `Missing: ${missing.join(", ")}.`,
         400,
         { field: "file", details: { missing, found: closest.match.columns.map((c) => c.header) } }

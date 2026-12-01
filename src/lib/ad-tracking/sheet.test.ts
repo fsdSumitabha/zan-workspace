@@ -66,6 +66,65 @@ test("a file with no phone column is refused with the closest match", () => {
     assert.deepEqual(found?.match.missingRequired, ["phone_number"])
 })
 
+test("a file with no email column is refused", () => {
+    const found = findImportHeaderRow([["full_name", "phone_number"], ["Asha", "+919876543210"]])
+    assert.equal(found?.complete, false)
+    assert.deepEqual(found?.match.missingRequired, ["email"])
+
+    // work_email is accepted in its place.
+    assert.deepEqual(matchImportHeaders(["full_name", "phone_number", "work_email"]).missingRequired, [])
+})
+
+test("rows: an empty or malformed email fails the row, like the phone", () => {
+    const rows = [
+        ["full_name", "phone_number", "email"],
+        ["Asha", "+919876543210", ""],
+        ["Vikram", "+919812345678", "not-an-email"],
+        ["Neha", "+919900112233", "neha@acme.c"],
+        ["Ravi", "+919811122233", "Ravi <RAVI@Acme.in>"],
+        ["Meera", "+919822233344", "meera@acme.in, m@acme.in"],
+        ["Office", "+919833344455", "info@acme.in"],
+        // Same phone as row 2. Row 2 failed, so this one is imported.
+        ["Asha Again", "+919876543210", "asha@acme.in"],
+    ]
+    const found = findImportHeaderRow(rows)
+    assert.ok(found?.complete)
+    const [asha, vikram, neha, ravi, meera, office, again] = checkImportRows(rows, found!.index, found!.match, OPTIONS)
+
+    assert.equal(asha.result, LEAD_IMPORT_ROW_RESULT.FAILED)
+    assert.deepEqual(asha.messages, ["Email is empty."])
+
+    assert.equal(vikram.result, LEAD_IMPORT_ROW_RESULT.FAILED)
+    assert.deepEqual(vikram.messages, ['Email "not-an-email" is not a valid address.'])
+
+    // A loose check would take this. The email campaign rule needs two
+    // letters after the last dot.
+    assert.equal(neha.result, LEAD_IMPORT_ROW_RESULT.FAILED)
+
+    assert.equal(ravi.result, LEAD_IMPORT_ROW_RESULT.IMPORTED)
+    assert.equal(ravi.email, "ravi@acme.in")
+
+    assert.equal(meera.result, LEAD_IMPORT_ROW_RESULT.WARNED)
+    assert.equal(meera.email, "meera@acme.in")
+
+    // A role address is a real address for a lead. Campaigns skip it on their own.
+    assert.equal(office.result, LEAD_IMPORT_ROW_RESULT.IMPORTED)
+
+    assert.equal(again.result, LEAD_IMPORT_ROW_RESULT.IMPORTED)
+    assert.equal(again.email, "asha@acme.in")
+})
+
+test("a row with no name, no phone and no email lists all three problems", () => {
+    const rows = [
+        ["full_name", "phone_number", "email", "company_name"],
+        ["", "", "", "Rao Traders"],
+    ]
+    const found = findImportHeaderRow(rows)
+    const [row] = checkImportRows(rows, found!.index, found!.match, OPTIONS)
+    assert.equal(row.result, LEAD_IMPORT_ROW_RESULT.FAILED)
+    assert.deepEqual(row.messages, ["Name is empty.", "Phone is empty.", "Email is empty."])
+})
+
 test("Meta id prefixes are removed, and ids Excel rounded are refused", () => {
     assert.deepEqual(readPlatformId("c:120212345678901234", "META"), { ok: true, id: "120212345678901234" })
     assert.deepEqual(readPlatformId("ag:120212345678901000", "META"), { ok: true, id: "120212345678901000" })
@@ -91,10 +150,10 @@ test("rows: fail without a phone, duplicate within the file, organic without an 
     const rows = [
         WEB_DEV,
         ["l:1", "2026-11-20T10:00:00+05:30", "ag:11", "Ad A", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "fb", "e-commerce_website", "asap", "Asha Rao", "p:+919876543210", "asha@example.com", "Rao Traders"],
-        ["l:2", "2026-11-20T11:00:00+05:30", "ag:12", "Ad B", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "ig", "blog", "later", "Vikram", "p:+919812345678", "not-an-email", ""],
-        ["l:3", "2026-11-20T12:00:00+05:30", "", "", "", "", "", "", "f:41", "Form", "true", "fb", "portfolio", "asap", "Neha", "p:+919900112233", "", ""],
-        ["l:4", "", "ag:11", "Ad A", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "fb", "", "", "No Phone", "", "", ""],
-        ["l:5", "", "ag:11", "Ad A", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "fb", "", "", "Asha Again", "+91 98765 43210", "", ""],
+        ["l:2", "yesterday", "ag:12", "Ad B", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "ig", "blog", "later", "Vikram", "p:+919812345678", "vikram@example.com", ""],
+        ["l:3", "2026-11-20T12:00:00+05:30", "", "", "", "", "", "", "f:41", "Form", "true", "fb", "portfolio", "asap", "Neha", "p:+919900112233", "neha@example.com", ""],
+        ["l:4", "", "ag:11", "Ad A", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "fb", "", "", "No Phone", "", "nophone@example.com", ""],
+        ["l:5", "", "ag:11", "Ad A", "as:21", "Set 1", "c:31", "Web", "f:41", "Form", "false", "fb", "", "", "Asha Again", "+91 98765 43210", "asha.again@example.com", ""],
     ]
     const found = findImportHeaderRow(rows)
     assert.ok(found?.complete)
@@ -120,7 +179,8 @@ test("rows: fail without a phone, duplicate within the file, organic without an 
     assert.deepEqual(asha.details, [{ label: "Company", value: "Rao Traders" }])
 
     assert.equal(vikram.source, "instagram")
-    assert.equal(vikram.email, "")
+    assert.equal(vikram.submittedAt, null)
+    assert.match(vikram.messages[0], /"yesterday" is not a date/)
 
     assert.equal(neha.organic, true)
     assert.equal(neha.refs.ad, undefined)
