@@ -34,13 +34,7 @@ const SHAPE = /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,24}$/i
  * whoever reads `info@` did not sign up for anything. They are excluded by
  * default and the breakdown says so, rather than being silently dropped.
  */
-const ROLE_LOCAL_PARTS = new Set([
-    "abuse", "admin", "administrator", "billing", "compliance", "contact",
-    "devnull", "ftp", "hello", "help", "hostmaster", "info", "inquiries",
-    "legal", "mail", "marketing", "noc", "noreply", "no-reply", "office",
-    "postmaster", "privacy", "root", "sales", "security", "spam", "support",
-    "sysadmin", "unsubscribe", "webmaster",
-])
+const ROLE_LOCAL_PARTS = new Set([ "unsubscribe" ])
 
 /**
  * Domains that are never worth sending to.

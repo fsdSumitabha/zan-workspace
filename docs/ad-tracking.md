@@ -128,7 +128,7 @@ ad and form.
 
 `src/lib/ad-tracking/importLeads.ts`.
 
-1. Read the file. Find the header row. Refuse the file if it has no name column or no phone column.
+1. Read the file. Find the header row. Refuse the file if it has no name column, no phone column or no email column.
 2. Check every row (`checkRows.ts`).
 3. Mark leads already in the CRM as duplicates (`duplicates.ts`).
 4. Fold the ad ids of all rows into one entry each (`resolveSources.ts`).
@@ -174,11 +174,20 @@ that named it, across every import. So an old export imported late does not brin
 |---|---|
 | No name (`full_name`, or `first_name` + `last_name`) | Failed |
 | No phone, or not a valid phone | Failed |
+| No email, or not a valid email | Failed |
 | Same phone or same lead id as an earlier row of the file | Duplicate |
 | Phone or Meta lead id already a lead, in any region, deleted included | Duplicate |
-| Email not valid | Imported, email left out, with a warning |
+| More than one email in the cell | Imported with the first valid one, with a warning |
 | An id Excel rounded, such as `1.20212E+17` | Imported, not linked to that record, with a warning |
 | `created_time` not a date | Imported, with a warning |
+
+A valid email follows the rule email campaigns use (`src/lib/email/audience/address.ts`): one `@`, no
+spaces, and an ending of at least two letters, such as `.in` or `.com`. A role address such as `info@` and a
+test domain such as `example.com` are still imported. Campaigns leave those out on their own.
+
+A failed row takes no part in the duplicate check. So when a row with a bad email has the same phone as a
+later row with a good one, the later row is imported. A failed row also links nothing. If a lead came in
+through the webhook and its export row has no email, the import does not add the ad to that lead.
 
 ### The two forms today
 

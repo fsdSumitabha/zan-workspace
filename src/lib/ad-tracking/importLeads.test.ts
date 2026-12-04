@@ -49,21 +49,22 @@ const WEB_HEADER = [
 const WEB_ROWS = [
     // Paid, Ad A.
     ["l:1000000000000001", "2026-11-20T10:23:45+05:30", "ag:120200000000000011", "Ad A", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "fb", "e-commerce_website", "within_1_month", "Asha Rao", "p:+919876543210", "asha@example.com", "Rao Traders"],
-    // Paid, Ad B, from Instagram, with a bad email: imported with a warning.
-    ["l:1000000000000002", "2026-11-20T11:00:00+05:30", "ag:120200000000000012", "Ad B", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "ig", "business_website", "in_2-3_months", "Vikram Shah", "p:+919812345678", "vikram@example", "Shah & Co"],
+    // Paid, Ad B, from Instagram, with two emails in one cell: imported
+    // with the first one, and a warning.
+    ["l:1000000000000002", "2026-11-20T11:00:00+05:30", "ag:120200000000000012", "Ad B", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "ig", "business_website", "in_2-3_months", "Vikram Shah", "p:+919812345678", "vikram@example.org; v@example.org", "Shah & Co"],
     // Organic: no ad, only the form.
     ["l:1000000000000003", "2026-11-21T09:00:00+05:30", "", "", "", "", "", "", "f:900000000000001", "Website form", "true", "fb", "portfolio", "not_sure", "Neha Gupta", "p:+919900112233", "neha@example.com", ""],
     // Bad phone: fails. Its newer name for Ad A must not win over row 6.
     ["l:1000000000000004", "2026-11-21T09:30:00+05:30", "ag:120200000000000011", "Ad A renamed", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "fb", "landing_page", "asap", "Bad Phone", "p:12", "bad@example.com", ""],
     // Same phone as row 2: duplicate in the file.
-    ["l:1000000000000005", "2026-11-21T10:00:00+05:30", "ag:120200000000000011", "Ad A", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "fb", "landing_page", "asap", "Asha Again", "p:+919876543210", "", ""],
+    ["l:1000000000000005", "2026-11-21T10:00:00+05:30", "ag:120200000000000011", "Ad A", "as:120200000000000021", "Set 1", "c:120200000000000031", "Web Nov", "f:900000000000001", "Website form", "false", "fb", "landing_page", "asap", "Asha Again", "p:+919876543210", "asha.again@example.com", ""],
 ]
 
 const DM_CSV = [
     "id,created_time,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,form_name,is_organic,platform,what_are_you_looking_to_achieve_through_performance_marketing?,when_are_you_looking_to_start?,full_name,work_phone_number,work_email,company_name,website",
     "l:2000000000000001,2026-11-22T10:00:00+05:30,ag:120200000000000041,DM Ad,as:120200000000000051,DM Set,c:120200000000000061,DM Nov,f:900000000000002,DM form,false,fb,more_leads,immediately,Ravi Kumar,p:+919811122233,ravi@acme.in,Acme,acme.in",
     // Already in the CRM from the Facebook webhook, with no ad. Gets linked.
-    "l:2000000000000002,2026-11-22T11:00:00+05:30,ag:120200000000000041,DM Ad,as:120200000000000051,DM Set,c:120200000000000061,DM Nov,f:900000000000002,DM form,false,fb,brand_awareness,next_month,Webhook Person,p:+919822233344,,,",
+    "l:2000000000000002,2026-11-22T11:00:00+05:30,ag:120200000000000041,DM Ad,as:120200000000000051,DM Set,c:120200000000000061,DM Nov,f:900000000000002,DM form,false,fb,brand_awareness,next_month,Webhook Person,p:+919822233344,webhook@acme.in,,",
 ].join("\r\n")
 
 function utf16Tsv(rows: string[][]): File {
@@ -115,6 +116,22 @@ test("check saves nothing and says what would happen", async () => {
     })
 })
 
+test("a file with no email column is refused, and nothing is saved", async () => {
+    const csv = "full_name,phone_number\r\nAsha Rao,+919876543210"
+    await assert.rejects(importFile(new File([csv], "no-email.csv", { type: "text/csv" })), (error: unknown) => {
+        const e = error as { statusCode?: number; message?: string; details?: { missing?: string[] } }
+        assert.equal(e.statusCode, 400)
+        assert.match(e.message ?? "", /an email column \(email or work_email\)/)
+        assert.deepEqual(e.details?.missing, ["email"])
+        return true
+    })
+
+    await withoutRegionScope(async () => {
+        assert.equal(await Lead.countDocuments({}), 0)
+        assert.equal(await LeadImport.countDocuments({}), 0)
+    })
+})
+
 test("import saves each ad record once, and points each lead at the most specific one", async () => {
     const result = (await importFile(utf16Tsv([WEB_HEADER, ...WEB_ROWS]))) as LeadImportDoneResult
 
@@ -159,7 +176,7 @@ test("import saves each ad record once, and points each lead at the most specifi
 
         const vikram = await Lead.findOne({ phone: "+919812345678" }).lean()
         assert.equal(vikram?.source, "instagram")
-        assert.equal(vikram?.email, undefined)
+        assert.equal(vikram?.email, "vikram@example.org")
 
         const neha = await Lead.findOne({ phone: "+919900112233" }).lean()
         assert.equal(neha?.sourceReferenceModel, "LeadForm")

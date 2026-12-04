@@ -1,7 +1,7 @@
 import {
     Bell, Calendar, CalendarCheck, CalendarClock, CalendarX,
     FileText, FileUp, FolderPlus, IndianRupee, PartyPopper, Phone,
-    RefreshCw, StickyNote, Target, UserPlus, type LucideIcon,
+    RefreshCw, StickyNote, Target, UserCheck, UserPlus, type LucideIcon,
 } from "lucide-react"
 
 interface BadgeMeta { Icon: LucideIcon; color: string; bg: string }
@@ -11,6 +11,7 @@ const BADGE_MAP: Record<string, BadgeMeta> = {
     "party-popper":   { Icon: PartyPopper,        color: "text-green-600 dark:text-green-400",     bg: "bg-green-500/10" },
     "refresh-cw":     { Icon: RefreshCw,          color: "text-amber-600 dark:text-amber-400",     bg: "bg-amber-500/10" },
     "user-plus":      { Icon: UserPlus,           color: "text-blue-600 dark:text-blue-400",       bg: "bg-blue-500/10" },
+    "user-check":     { Icon: UserCheck,          color: "text-teal-600 dark:text-teal-400",       bg: "bg-teal-500/10" },
     "folder-plus":    { Icon: FolderPlus,         color: "text-purple-600 dark:text-purple-400",   bg: "bg-purple-500/10" },
     "calendar":       { Icon: Calendar,           color: "text-blue-600 dark:text-blue-400",       bg: "bg-blue-500/10" },
     "calendar-clock": { Icon: CalendarClock,      color: "text-yellow-600 dark:text-yellow-400",   bg: "bg-yellow-500/10" },

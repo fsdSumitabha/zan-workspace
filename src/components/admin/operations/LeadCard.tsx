@@ -9,6 +9,8 @@ import ConvertButton from "./ConvertClientButton"
 import { UserRole } from "@/constants/userRoles"
 import Tooltip from "./tooltip/Tooltip"
 import PhoneText from "@/components/phone/PhoneText"
+import AssigneeTag from "./lead-assign/AssigneeTag"
+import type { LeadPersonRef } from "@/types/lead"
 
 
 interface Props {
@@ -26,6 +28,8 @@ interface Props {
         email: string
         role: UserRole
     }
+    /** The person who works the lead. See docs/lead-assignment.md. */
+    assignee?: LeadPersonRef | null
 }
 
 export default function LeadCard({
@@ -37,7 +41,8 @@ export default function LeadCard({
     source,
     createdAt,
     status,
-    createdBy
+    createdBy,
+    assignee
 }: Props & { id: string }) {
     return (
         <Link href={`/admin/operations/leads/${id}`} className="block my-4 p-4 rounded-lg dark:rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-600 shadow hover:shadow-md hover:border-blue-500/40 transition cursor-pointer">
@@ -57,10 +62,11 @@ export default function LeadCard({
             <div className="relative mt-3 text-sm text-neutral-600 dark:text-neutral-300 space-y-1">
                 <p><PhoneText phone={phone} /></p>
                 {email && <p>{email}</p>}
-                <p className="text-xs text-neutral-500 flex gap-1 items-center">
+                <p className="text-xs text-neutral-500 flex flex-wrap gap-1 items-center">
                     <span>{source}</span>
                     <span>•</span>
                     <TimeAgo date={createdAt} />
+                    {assignee && <AssigneeTag person={assignee} className="ml-1" />}
                 </p>
                 <div className="absolute top-1/2 right-0 -translate-y-1/2">
                     {status === LEAD_STATUS.NEGOTIATION && <ConvertButton id={id} />}

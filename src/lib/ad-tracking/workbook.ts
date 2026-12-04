@@ -163,8 +163,8 @@ export async function buildImportTemplateWorkbook(): Promise<Buffer> {
         ]),
         [null, null, null, null],
         [text("Any other header is read as a form question, like the blue one. Its answer goes into the lead's first note."), null, null, null],
-        [text("full_name can be replaced by first_name and last_name. phone_number can be work_phone_number."), null, null, null],
-        [text("Rows with no name, or no valid phone, fail. Leads already in the CRM are duplicates. The import report lists every row and why."), null, null, null],
+        [text("full_name can be replaced by first_name and last_name. phone_number can be work_phone_number. email can be work_email."), null, null, null],
+        [text("Rows with no name, no valid phone, or no valid email fail. Leads already in the CRM are duplicates. The import report lists every row and why."), null, null, null],
     ]
 
     return writeXlsxFile([

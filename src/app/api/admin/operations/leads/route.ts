@@ -16,6 +16,8 @@ import { validatePhone } from "@/lib/phone"
 import { DUPLICATE_LEAD_MESSAGE, findLeadPhoneConflict } from "@/lib/leads/findLeadByPhone"
 import { getRegion } from "@/lib/region"
 import { resolveWriteRegion, RegionChoiceError } from "@/lib/region-scope/resolveWriteRegion"
+import { LEAD_STATUS } from "@/constants/leadStatus"
+import { withAssignees } from "@/lib/leads/assign"
 
 export async function GET(req: NextRequest) {
     try {
@@ -25,19 +27,35 @@ export async function GET(req: NextRequest) {
 
         const { searchParams } = new URL(req.url)
 
-        const page = Number(searchParams.get("page")) || 1
-        const limit = Number(searchParams.get("limit")) || 10
+        const page = Math.max(1, Math.floor(Number(searchParams.get("page"))) || 1)
+        // The Assign leads page asks for 50. Nothing needs more than 100.
+        const limit = Math.min(100, Math.max(1, Math.floor(Number(searchParams.get("limit"))) || 10))
         const status = searchParams.get("status")
         const search = searchParams.get("search")
         const from = searchParams.get("from")
         const to = searchParams.get("to")
         const sort = searchParams.get("sort") || "latest"
         const importId = searchParams.get("import")
+        const assignedTo = searchParams.get("assignedTo")
 
         const query: any = {}
 
-        if (status) {
+        // "open": every stage but Converted and Lost. The Assign leads page
+        // starts with it.
+        if (status === "open") {
+            query.status = { $nin: [LEAD_STATUS.CONVERTED, LEAD_STATUS.LOST] }
+        } else if (status) {
             query.status = Number(status)
+        }
+
+        // Who works the lead. "none": nobody yet. "any": somebody. Else one
+        // person's id. See docs/lead-assignment.md.
+        if (assignedTo === "none") {
+            query.assignedTo = null
+        } else if (assignedTo === "any") {
+            query.assignedTo = { $ne: null }
+        } else if (assignedTo && /^[a-f0-9]{24}$/i.test(assignedTo)) {
+            query.assignedTo = new Types.ObjectId(assignedTo)
         }
 
         // The leads of one sheet import. The import notification links here.
@@ -70,12 +88,16 @@ export async function GET(req: NextRequest) {
 
         const skip = (page - 1) * limit
 
+        // "assigned": the newest assignments first. The assignment
+        // notification links to a person's leads with it.
         const sortOption: Record<string, SortOrder> =
             sort === "oldest"
                 ? { createdAt: 1 }
-                : { createdAt: -1 }
+                : sort === "assigned"
+                  ? { assignedAt: -1, createdAt: -1 }
+                  : { createdAt: -1 }
 
-        const [data, total] = await Promise.all([
+        const [leads, total] = await Promise.all([
             Lead.find(query)
                 .populate("createdBy", "name email role")
                 .sort(sortOption)
@@ -85,6 +107,10 @@ export async function GET(req: NextRequest) {
 
             Lead.countDocuments(query)
         ])
+
+        // The name of each lead's person, for the tag on the card. One read
+        // for the page. `assignedTo` stays an id.
+        const data = await withAssignees(leads)
 
         return NextResponse.json({
             success: true,

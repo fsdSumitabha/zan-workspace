@@ -52,7 +52,9 @@
 /**
  * text      Any text. Extra spaces are removed.
  * phone     One phone number. Meta writes "p:+919876543210"; the "p:" is removed.
- * email     Checked for the shape name@domain.
+ * email     One address, name@domain.tld. Checked with the same rule as
+ *           email campaigns (src/lib/email/audience/address.ts), so every
+ *           saved address can be sent to.
  * id        A platform id. Meta writes "c:120212345678901234"; the prefix
  *           is removed. Must be digits for Meta. A number Excel rounded,
  *           such as 1.20212E+17, is refused with a warning.
@@ -140,7 +142,15 @@ export const LEAD_IMPORT_COLUMNS: readonly ImportColumn[] = [
         kind: "phone",
         required: true,
     },
-    { key: "email", label: "Email", headers: ["email", "work_email", "email_address"], kind: "email" },
+    // Required, like the phone. A row with no email, or one that is not a
+    // valid address, fails and is not imported.
+    {
+        key: "email",
+        label: "Email",
+        headers: ["email", "work_email", "email_address"],
+        kind: "email",
+        required: true,
+    },
 
     // ---- Written into the first note ----
     { key: "company", label: "Company", headers: ["company_name", "company"], kind: "text", inNote: true },

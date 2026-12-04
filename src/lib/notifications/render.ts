@@ -33,6 +33,30 @@ function leadCount(n: number): string {
     return `${n} ${n === 1 ? "lead" : "leads"}`
 }
 
+// "Arjun Mehta, Neha Gupta and 10 more": the first names of a selection.
+// "Arjun Mehta and Neha Gupta" when there are only two.
+function leadNames(leads: unknown, count: number): string | undefined {
+    const names = (Array.isArray(leads) ? leads : [])
+        .map((l: any) => (typeof l?.name === "string" ? l.name.trim() : ""))
+        .filter(Boolean)
+    if (names.length === 0) return undefined
+    const shown = names.slice(0, 2)
+    const rest = count - shown.length
+    return rest > 0 ? `${shown.join(", ")} and ${rest} more` : shown.join(" and ")
+}
+
+// Whose leads they were before. "Reassigned from Vikram Shah" for one lead,
+// "4 reassigned from Vikram Shah", or "6 reassigned from 3 people".
+function reassignedFrom(from: unknown, count: number): string | undefined {
+    const owners = (Array.isArray(from) ? from : []).filter((f: any) => Number(f?.count) > 0)
+    if (owners.length === 0) return undefined
+    const name = (owners[0] as any).name || "someone"
+    if (count === 1) return `Reassigned from ${name}`
+    if (owners.length === 1) return `${Number((owners[0] as any).count)} reassigned from ${name}`
+    const moved = owners.reduce((sum: number, f: any) => sum + Number(f.count), 0)
+    return `${moved} reassigned from ${owners.length} people`
+}
+
 function leadUrl(id: string): string {
     return `/admin/operations/leads/${id}`
 }
@@ -185,6 +209,33 @@ export function renderMessage(
                 // this notification can open the leads list; the import
                 // report page is for importers only.
                 url: id ? `/admin/operations/leads?import=${id}` : "/admin/operations/leads",
+            }
+        }
+        case 1040: { // LEADS_ASSIGNED
+            // One notification for a whole selection. Every reader gets the
+            // same text: "Robin assigned 12 leads to Asha Rao", then which
+            // leads, then whose they were before.
+            const count = Number(payload.count) || 0
+            const to = payload.assignee?.name || "someone"
+            const single = count === 1 && Array.isArray(payload.leads) ? payload.leads[0] : undefined
+            const assigneeId = String(payload.assignee?._id ?? "")
+            return {
+                badge: "user-check",
+                title: clip(
+                    single
+                        ? `${by} assigned ${single.name || "a lead"} to ${to}`
+                        : `${by} assigned ${leadCount(count)} to ${to}`,
+                    TITLE_MAX
+                ),
+                body: bodyLine(!single && leadNames(payload.leads, count), reassignedFrom(payload.from, count)),
+                // One lead opens that lead. More open the leads list,
+                // filtered to the person, with the newest assignments first.
+                // Everyone who gets this can open the leads list.
+                url: single
+                    ? leadUrl(String(single._id ?? ""))
+                    : assigneeId
+                      ? `/admin/operations/leads?assignedTo=${assigneeId}&sort=assigned`
+                      : "/admin/operations/leads",
             }
         }
         case 1100: { // CLIENT_CREATED

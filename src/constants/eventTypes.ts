@@ -9,6 +9,9 @@ export const EVENT_TYPE = {
     1020: "LEAD_STATUS_CHANGED",
     // One notification for a whole sheet of leads, never one per lead.
     1030: "LEADS_IMPORTED",
+    // One notification for a whole selection of leads given to one person,
+    // never one per lead. See src/lib/leads/assign.ts.
+    1040: "LEADS_ASSIGNED",
 
     1100: "CLIENT_CREATED",
     1110: "CLIENT_STATUS_CHANGED",

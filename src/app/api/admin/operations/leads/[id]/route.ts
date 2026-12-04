@@ -10,6 +10,7 @@ import { validatePhone } from "@/lib/phone"
 import { DUPLICATE_LEAD_MESSAGE, findLeadPhoneConflict } from "@/lib/leads/findLeadByPhone"
 import { getRegion } from "@/lib/region"
 import { resolveLeadAdSource } from "@/lib/ad-tracking/records"
+import { describeAssignment } from "@/lib/leads/assign"
 
 export async function GET(
     req: NextRequest,
@@ -45,12 +46,20 @@ export async function GET(
             return null
         })
 
+        // Who works this lead, with names. Null when nobody does yet. A
+        // failure here must not hide the lead either.
+        const assignment = await describeAssignment(lead.toObject()).catch((error) => {
+            console.error("[leads] assignment lookup failed:", error)
+            return null
+        })
+
         return NextResponse.json({
             success: true,
             data: {
                 lead,
                 client: client || null,
                 adSource,
+                assignment,
             },
         })
     } catch (error: any) {

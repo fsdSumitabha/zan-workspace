@@ -31,9 +31,14 @@ import {
  * file. Against the database (already a lead) is in duplicates.ts, after
  * this.
  *
- * A row FAILS when it cannot become a lead: no name, or no valid phone.
- * Anything else that is wrong, such as a bad email or an id Excel rounded,
- * leaves the row importable with a warning, and that value is not used.
+ * A row FAILS when it cannot become a lead: no name, no valid phone, or no
+ * valid email. Anything else that is wrong, such as an id Excel rounded or
+ * a date that cannot be read, leaves the row importable with a warning, and
+ * that value is not used.
+ *
+ * A failed row takes no part in the duplicate check. So when a row with a
+ * bad email has the same phone as a later row with a good one, the later
+ * row is imported.
  */
 
 /** One ad record named on a row: its platform id and the name the row gave it. */
@@ -207,13 +212,15 @@ function checkOneRow(n: number, cells: string[], match: ImportHeaderMatch, optio
         }
     }
 
-    // The email. A bad one is left out; the lead is still imported.
+    // The email. Required, like the phone.
     let email = ""
     const emailText = get("email")
-    if (emailText) {
+    if (!emailText) {
+        problems.push("Email is empty.")
+    } else {
         const read = readEmail(emailText)
         if (!read.email) {
-            warnings.push(`Email "${emailText}" is not a valid address. It was left out.`)
+            problems.push(`Email "${emailText}" is not a valid address.`)
         } else {
             email = read.email
             if (read.several) warnings.push(`The email cell has more than one address. Used ${email}.`)
