@@ -6,6 +6,10 @@ export const NOTIFICATION_RULES: Partial<Record<EventType, UserRole[]>> = {
     1010: [ 10, 30, 45, 60 ],   // Lead converted
     1020: [ 10, 30, 45, 60 ],   //Lead Status changed
     1030: [ 10, 30, 45, 60 ],   // Leads imported from a sheet. Same people as Lead created.
+    // Leads assigned. Same people as Lead created, so every BDE sees it.
+    // src/lib/leads/assign.ts also adds the new person and the people the
+    // leads were taken from, whatever their role.
+    1040: [ 10, 30, 45, 60 ],
 
     1100: [ 10, 30, 45, 60 ],   // Client created
     1110: [ 10, 30, 45, 60 ],   // Client Status changed

@@ -24,7 +24,9 @@ import { useAuth } from "@/contexts/AuthContext"
 import AccessDenied from "@/components/admin/operations/AccessDenied"
 import { handleAuthError } from "@/lib/auth/handleAuthError"
 import LeadAdSourceCard from "@/components/admin/operations/ad-tracking/LeadAdSourceCard"
+import LeadAssignmentCard from "@/components/admin/operations/lead-assign/LeadAssignmentCard"
 import type { LeadAdSource } from "@/types/adTracking"
+import type { LeadAssignment } from "@/types/lead"
 
 export default function Page() {
     const params = useParams()
@@ -33,6 +35,7 @@ export default function Page() {
     const [lead, setLead] = useState<Lead | null>(null)
     const [client, setClient] = useState<Client | null>(null)
     const [adSource, setAdSource] = useState<LeadAdSource | null>(null)
+    const [assignment, setAssignment] = useState<LeadAssignment | null>(null)
     const [loading, setLoading] = useState(true)
     const [accessError, setAccessError] = useState<string | null>(null)
 
@@ -59,6 +62,7 @@ export default function Page() {
                 setLead(data?.data?.lead ?? null)
                 setClient(data?.data?.client ?? null)
                 setAdSource(data?.data?.adSource ?? null)
+                setAssignment(data?.data?.assignment ?? null)
             } catch (err) {
                 console.error("Failed to fetch lead", err)
             } finally {
@@ -126,6 +130,17 @@ export default function Page() {
         setClient(updatedData?.data?.client ?? null)
 
         await fetchInteractions()
+    }
+
+    // After an assign or reassign: read the lead again for the new person.
+    const refreshAssignment = async () => {
+        try {
+            const res = await fetch(`/api/admin/operations/leads/${leadId}`, { cache: "no-store" })
+            const data = await res.json().catch(() => null)
+            if (data?.success) setAssignment(data.data?.assignment ?? null)
+        } catch (err) {
+            console.error("Failed to refresh the assignment", err)
+        }
     }
 
     const [deleting, setDeleting] = useState(false)
@@ -205,6 +220,13 @@ export default function Page() {
                                 <LeadDetails lead={lead} onStatusChange={handleStatusChange} />
 
                                 <LeadAdSourceCard source={adSource} />
+
+                                <LeadAssignmentCard
+                                    leadId={leadId}
+                                    region={lead.region}
+                                    assignment={assignment}
+                                    onChanged={refreshAssignment}
+                                />
 
                                 {client && (
                                     <div className="p-5  rounded-b-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">

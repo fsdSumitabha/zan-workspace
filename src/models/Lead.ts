@@ -25,7 +25,12 @@ export interface ILead extends Document {
 
     status: number
 
+    // The person who works this lead. See docs/lead-assignment.md.
     assignedTo?: mongoose.Types.ObjectId
+    // When the lead was last given to that person, and by whom. Empty on
+    // leads assigned before 2026-12-01, such as converted lead sources.
+    assignedAt?: Date
+    assignedBy?: mongoose.Types.ObjectId
     convertedClientId?: mongoose.Types.ObjectId
 
     lastInteractionAt?: Date
@@ -68,7 +73,17 @@ const LeadSchema = new Schema<ILead>(
             required: true
         },
 
+        // The person who works this lead: a BDE or a US Sales Agent. Set on
+        // the Assign leads page or the lead page (src/lib/leads/assign.ts).
+        // A lead converted from a lead source keeps that source's person.
         assignedTo: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
+        },
+        // When and by whom the lead was last assigned. Empty on leads
+        // assigned before 2026-12-01.
+        assignedAt: Date,
+        assignedBy: {
             type: Schema.Types.ObjectId,
             ref: "User"
         },
@@ -152,6 +167,8 @@ const LeadSchema = new Schema<ILead>(
 LeadSchema.index({ sourceReference: 1 })
 LeadSchema.index({ leadForm: 1 })
 LeadSchema.index({ importId: 1 })
+// The Assign leads page and the "assigned to" filter of the leads list.
+LeadSchema.index({ assignedTo: 1, assignedAt: -1 })
 // One CRM lead per platform lead. Partial, so the many leads without an
 // external id do not collide on null.
 LeadSchema.index(

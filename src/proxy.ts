@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server"
 import { jwtVerify, type JWTPayload } from "jose"
 import { LEAD_SOURCE_ACCESS_ROLES, LEAD_SOURCE_MANAGE_ROLES } from "@/constants/leadSourceRoles"
 import { AD_TRACKING_VIEW_ROLES, LEAD_IMPORT_ROLES } from "@/constants/adTrackingRoles"
+import { LEAD_ASSIGNER_ROLES } from "@/constants/leadAssignRoles"
 import {
     EMAIL_ACCESS_ROLES,
     EMAIL_ADMIN_ROLES,
@@ -26,6 +27,8 @@ const routePermissions: Array<{ pattern: RegExp; roles: number[] }> = [
     { pattern: /^\/admin\/operations\/users\/create(\/|$)/, roles: [10, 20, 69] },
     { pattern: /^\/admin\/operations\/users\/[^\/]+\/edit(\/|$)/, roles: [10, 20] },
     { pattern: /^\/admin\/operations\/leads\/create(\/|$)/, roles: [10, 15, 45, 50, 60, 69, 70] },
+    // Assign leads. Role list in src/constants/leadAssignRoles.ts.
+    { pattern: /^\/admin\/operations\/leads\/assign(\/|$)/, roles: LEAD_ASSIGNER_ROLES },
     { pattern: new RegExp(`^/admin/operations/leads/${OBJECT_ID}/convert(/|$)`), roles: [10,45, 60, 69, 70], },
     { pattern: new RegExp(`^/admin/operations/clients/${OBJECT_ID}/projects/create(/|$)`), roles: [10,45, 60, 70], },
     { pattern: new RegExp(`^/admin/operations/leads/${OBJECT_ID}/edit(/|$)`), roles: [10,45, 60, 69, 70] },

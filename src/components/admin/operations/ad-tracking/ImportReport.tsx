@@ -7,6 +7,8 @@ import clsx from "clsx"
 import { ArrowLeft, ArrowRight, Download, Info, TriangleAlert } from "lucide-react"
 import { AD_KIND_META, LEAD_IMPORT_STATUS, type AdKind } from "@/constants/adTracking"
 import { handleAuthError } from "@/lib/auth/handleAuthError"
+import { canAssignLeads } from "@/constants/leadAssignRoles"
+import { useAuth } from "@/contexts/AuthContext"
 import AccessDenied from "@/components/admin/operations/AccessDenied"
 import { RegionBadge } from "@/components/admin/operations/region/RegionBadge"
 import type { LeadImportBreakdownView, LeadImportReport } from "@/types/adTracking"
@@ -30,6 +32,7 @@ export default function ImportReport() {
     const params = useParams()
     const importId = params.importId as string
     const router = useRouter()
+    const { user } = useAuth()
     const [report, setReport] = useState<LeadImportReport | null>(null)
     const [loading, setLoading] = useState(true)
     const [accessError, setAccessError] = useState<string | null>(null)
@@ -138,13 +141,24 @@ export default function ImportReport() {
                 )}
 
                 {report.counts.imported > 0 && (
-                    <Link
-                        href={`/admin/operations/leads?import=${report._id}`}
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-                    >
-                        Open the {report.counts.imported} imported leads
-                        <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                        <Link
+                            href={`/admin/operations/leads?import=${report._id}`}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        >
+                            Open the {report.counts.imported} imported leads
+                            <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        {canAssignLeads(user?.role) && (
+                            <Link
+                                href={`/admin/operations/leads/assign?import=${report._id}`}
+                                className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-400"
+                            >
+                                Assign them to people
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        )}
+                    </div>
                 )}
             </div>
 
